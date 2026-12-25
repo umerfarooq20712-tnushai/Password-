@@ -8,9 +8,10 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 html, body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-html { min-height: 100%; display: flex; padding: 16px; background: linear-gradient(160deg, #2457e6, #7b3fe4); position: relative; overflow: hidden; }
-#particleCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
-body { position: relative; z-index: 1; width: 100%; max-width: 390px; margin: auto; padding: 20px; border-radius: 30px; font-family: system-ui, Roboto, sans-serif; background: #eef2fb; color: #14213d; box-shadow: 0 24px 60px #0004; }
+html { min-height: 100%; display: flex; padding: 16px; background: linear-gradient(160deg, #2457e6, #7b3fe4); overflow: hidden; }
+body { margin: auto; }
+#particleCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.card { position: relative; z-index: 1; width: 100%; max-width: 390px; margin: 0 auto; padding: 20px; border-radius: 30px; font-family: system-ui, Roboto, sans-serif; background: #eef2fb; color: #14213d; box-shadow: 0 24px 60px #0004; }
 header { display: flex; justify-content: space-between; align-items: center; font-size: 19px; gap: 10px; }
 .header-buttons { display: flex; gap: 8px; }
 .menu-button, .vault-button, .back-button { width: 46px; height: 46px; border: 0; border-radius: 14px; background: #fff; color: #2457e6; font-size: 22px; box-shadow: 0 4px 14px #2457e622; display: flex; align-items: center; justify-content: center; }
@@ -52,6 +53,8 @@ input:focus { border-color: #2457e6; }
 <body>
 
 <canvas id="particleCanvas"></canvas>
+
+<div class="card">
 
 <header>
   <strong>My Account Password</strong>
@@ -150,6 +153,8 @@ input:focus { border-color: #2457e6; }
   </div>
 </div>
 
+</div>
+
 <script>
 // ---------- Blue particles background ----------
 (function () {
@@ -221,7 +226,7 @@ input:focus { border-color: #2457e6; }
   });
 
   if (reduceMotion) {
-    step(); // draw a single static frame
+    step();
   } else {
     requestAnimationFrame(step);
   }
@@ -515,4 +520,4 @@ vaultDownloadButton.addEventListener("click", function () {
   downloadPicture(vaultViewerImg.src);
 });
 
-vaultDeleteButton.addEventListener("click", funct
+vaultDeleteButton.addEventListener("click", functi
