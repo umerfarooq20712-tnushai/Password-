@@ -5,27 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Password Card</title>
 <style>
-* { box-sizing: border-box; }
-body { margin: 0; padding: 20px; font-family: Arial, sans-serif; background: white; color: #111; }
-header { display: flex; justify-content: space-between; align-items: center; }
-.menu-button { border: 0; background: #1685e8; color: white; font-size: 26px; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
-h2 { font-size: 25px; margin-top: 35px; overflow-wrap: anywhere; }
-.name { color: #1685e8; font-weight: bold; margin-bottom: 30px; }
-label { display: block; margin-bottom: 9px; font-weight: bold; }
-input { width: 100%; padding: 15px; border: 2px solid #1685e8; border-radius: 9px; font-size: 17px; margin-bottom: 18px; }
-.save-button { width: 100%; padding: 15px; border: 0; border-radius: 9px; background: #1685e8; color: white; font-size: 17px; font-weight: bold; cursor: pointer; }
-.menu { display: none; margin-top: 15px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; }
-.menu button { display: block; width: 100%; padding: 13px; margin: 5px 0; border: 0; border-radius: 7px; background: #f0f5fa; font-size: 16px; text-align: left; cursor: pointer; }
-.pattern-area { display: none; margin: 20px auto; width: 240px; height: 240px; padding: 20px; background: #f2f7fc; border-radius: 15px; grid-template-columns: repeat(3, 1fr); gap: 15px; touch-action: none; }
-.dot { width: 48px; height: 48px; border-radius: 50%; border: 3px solid #1685e8; background: white; cursor: pointer; justify-self: center; align-self: center; }
-.dot.selected { background: #1685e8; }
-.keypad { display: none; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 300px; margin: 0 auto 18px; }
-.keypad button { padding: 16px; border: 0; border-radius: 10px; background: #f0f5fa; color: #111; font-size: 22px; cursor: pointer; }
-.clear-button { display: none; margin: 0 auto 18px; padding: 9px 20px; border: 0; border-radius: 7px; background: #eee; cursor: pointer; }
-.success { display: none; position: fixed; inset: 0; background: white; z-index: 10; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
-.tick { width: 100px; height: 100px; border-radius: 50%; background: #20bd65; color: white; font-size: 65px; display: flex; align-items: center; justify-content: center; animation: pop 0.5s ease; }
-@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
-.hidden { display: none !important; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { min-height: 100%; display: flex; padding: 16px; background: linear-gradient(160deg, #2457e6, #7b3fe4); }
+body { width: 100%; max-width: 390px; margin: auto; padding: 20px; border-radius: 30px; font-family: system-ui, Roboto, sans-serif; background: #eef2fb; color: #14213d; box-shadow: 0 24px 60px #0004; }
+header { display: flex; justify-content: space-between; align-items: center; font-size: 19px; }
+.menu-button { width: 46px; height: 46px; border: 0; border-radius: 14px; background: #fff; color: #2457e6; font-size: 24px; box-shadow: 0 4px 14px #2457e622; }
+.menu { display: none; margin-top: 12px; padding: 8px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px #14213d22; }
+.menu button { display: block; width: 100%; padding: 14px; border: 0; border-radius: 10px; background: none; color: #14213d; font-size: 16px; text-align: left; }
+.menu button:active { background: #e6edff; }
+.lock { margin: 22px auto 0; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; font-size: 38px; box-shadow: 0 8px 20px #2457e633; }
+h2 { margin: 16px 0 4px; font-size: 18px; text-align: center; overflow-wrap: anywhere; }
+.name { margin-bottom: 24px; color: #2457e6; font-weight: 600; text-align: center; }
+label { display: block; margin-bottom: 8px; font-weight: 600; }
+input { width: 100%; margin-bottom: 16px; padding: 16px; border: 2px solid #d5ddf0; border-radius: 14px; background: #fff; font-size: 17px; outline: none; }
+input:focus { border-color: #2457e6; }
+.keypad { display: none; grid-template-columns: repeat(3, 68px); justify-content: center; gap: 12px; margin-bottom: 18px; }
+.keypad button { height: 68px; border: 0; border-radius: 50%; background: #fff; color: #14213d; font-size: 24px; box-shadow: 0 4px 12px #14213d18; }
+.keypad button:active { background: #2457e6; color: #fff; }
+.pattern-area { display: none; width: 260px; height: 260px; margin: 0 auto 14px; padding: 20px; grid-template-columns: repeat(3, 1fr); gap: 18px; border-radius: 26px; background: #fff; box-shadow: 0 10px 28px #14213d18; touch-action: none; user-select: none; }
+.dot { place-self: center; width: 58px; height: 58px; border: 2px solid #c5d2f5; border-radius: 50%; background: #f5f8ff; color: #2457e6; font-size: 20px; font-weight: 700; }
+.dot.selected { border-color: #2457e6; background: #2457e6; color: #fff; box-shadow: 0 0 0 7px #2457e626; }
+.clear-button { display: none; margin: 0 auto 12px; padding: 10px 20px; border: 0; background: none; color: #2457e6; font-size: 15px; font-weight: 600; }
+.save-button { width: 100%; padding: 17px; border: 0; border-radius: 14px; background: #2457e6; color: #fff; font-size: 17px; font-weight: 700; }
+.success { display: none; position: fixed; inset: 0; z-index: 10; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: #fff; text-align: center; }
+.tick { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; background: #20bd65; color: #fff; font-size: 60px; animation: pop .5s ease; }
+@keyframes pop { from { transform: scale(0); } }
 </style>
 </head>
 <body>
@@ -41,6 +45,7 @@ input { width: 100%; padding: 15px; border: 2px solid #1685e8; border-radius: 9p
   <button type="button" data-method="pattern">Pattern Lock</button>
 </div>
 
+<div class="lock">🔒</div>
 <h2>heoxygaming101@gmail.com</h2>
 <div class="name">Hafiz shafique</div>
 
@@ -63,15 +68,15 @@ input { width: 100%; padding: 15px; border: 2px solid #1685e8; border-radius: 9p
 </div>
 
 <div class="pattern-area" id="patternArea">
-  <button class="dot" type="button" data-dot="1" aria-label="Dot 1"></button>
-  <button class="dot" type="button" data-dot="2" aria-label="Dot 2"></button>
-  <button class="dot" type="button" data-dot="3" aria-label="Dot 3"></button>
-  <button class="dot" type="button" data-dot="4" aria-label="Dot 4"></button>
-  <button class="dot" type="button" data-dot="5" aria-label="Dot 5"></button>
-  <button class="dot" type="button" data-dot="6" aria-label="Dot 6"></button>
-  <button class="dot" type="button" data-dot="7" aria-label="Dot 7"></button>
-  <button class="dot" type="button" data-dot="8" aria-label="Dot 8"></button>
-  <button class="dot" type="button" data-dot="9" aria-label="Dot 9"></button>
+  <button class="dot" type="button" data-dot="1">1</button>
+  <button class="dot" type="button" data-dot="2">2</button>
+  <button class="dot" type="button" data-dot="3">3</button>
+  <button class="dot" type="button" data-dot="4">4</button>
+  <button class="dot" type="button" data-dot="5">5</button>
+  <button class="dot" type="button" data-dot="6">6</button>
+  <button class="dot" type="button" data-dot="7">7</button>
+  <button class="dot" type="button" data-dot="8">8</button>
+  <button class="dot" type="button" data-dot="9">9</button>
 </div>
 
 <button class="clear-button" id="clearPattern" type="button">Clear Pattern</button>
