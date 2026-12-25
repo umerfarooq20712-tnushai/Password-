@@ -8,8 +8,9 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 html { min-height: 100%; display: flex; padding: 16px; background: linear-gradient(160deg, #2457e6, #7b3fe4); }
 body { width: 100%; max-width: 390px; margin: auto; padding: 20px; border-radius: 30px; font-family: system-ui, Roboto, sans-serif; background: #eef2fb; color: #14213d; box-shadow: 0 24px 60px #0004; }
-header { display: flex; justify-content: space-between; align-items: center; font-size: 19px; }
-.menu-button { width: 46px; height: 46px; border: 0; border-radius: 14px; background: #fff; color: #2457e6; font-size: 24px; box-shadow: 0 4px 14px #2457e622; }
+header { display: flex; justify-content: space-between; align-items: center; font-size: 19px; gap: 10px; }
+.header-buttons { display: flex; gap: 8px; }
+.menu-button, .vault-button { width: 46px; height: 46px; border: 0; border-radius: 14px; background: #fff; color: #2457e6; font-size: 22px; box-shadow: 0 4px 14px #2457e622; display: flex; align-items: center; justify-content: center; }
 .menu { display: none; margin-top: 12px; padding: 8px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px #14213d22; }
 .menu button { display: block; width: 100%; padding: 14px; border: 0; border-radius: 10px; background: none; color: #14213d; font-size: 16px; text-align: left; }
 .menu button:active { background: #e6edff; }
@@ -26,8 +27,6 @@ input:focus { border-color: #2457e6; }
 .dot { place-self: center; width: 58px; height: 58px; border: 2px solid #c5d2f5; border-radius: 50%; background: #f5f8ff; color: #2457e6; font-size: 20px; font-weight: 700; touch-action: none; }
 .dot.selected { border-color: #2457e6; background: #2457e6; color: #fff; box-shadow: 0 0 0 7px #2457e626; }
 .clear-button { display: none; margin: 0 auto 12px; padding: 10px 20px; border: 0; background: none; color: #2457e6; font-size: 15px; font-weight: 600; }
-.vault-check { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; font-weight: 500; color: #425179; }
-.vault-check input { width: auto; margin: 0; }
 .save-button { width: 100%; padding: 17px; border: 0; border-radius: 14px; background: #2457e6; color: #fff; font-size: 17px; font-weight: 700; }
 .success { display: none; position: fixed; inset: 0; z-index: 10; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: #fff; text-align: center; }
 .tick { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; background: #20bd65; color: #fff; font-size: 60px; animation: pop .5s ease; }
@@ -44,20 +43,23 @@ input:focus { border-color: #2457e6; }
 .vault-viewer-actions button { padding: 12px 18px; border: 0; border-radius: 10px; background: #2457e6; color: #fff; font-weight: 600; }
 #vaultDeleteButton { background: #e63946; }
 #vaultViewerClose, #vaultCancelButton { background: #cbd5f0; color: #14213d; display: block; }
+.vault-add-button { position: absolute; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #2457e6; color: #fff; font-size: 30px; box-shadow: 0 8px 20px #2457e644; }
 </style>
 </head>
 <body>
 
 <header>
   <strong>My Password Card</strong>
-  <button class="menu-button" id="menuButton" type="button">☰</button>
+  <div class="header-buttons">
+    <button class="vault-button" id="vaultButton" type="button">🔒</button>
+    <button class="menu-button" id="menuButton" type="button">☰</button>
+  </div>
 </header>
 
 <div class="menu" id="menuOverlay">
   <button type="button" data-method="normal">Normal Password</button>
   <button type="button" data-method="digits">PIN / Digits</button>
   <button type="button" data-method="pattern">Pattern Lock</button>
-  <button type="button" id="vaultMenuButton">Secret Vault</button>
 </div>
 
 <div class="lock">🔒</div>
@@ -96,16 +98,11 @@ input:focus { border-color: #2457e6; }
 
 <button class="clear-button" id="clearPattern" type="button">Clear Pattern</button>
 
-<label class="vault-check">
-  <input type="checkbox" id="vaultToggle">
-  Save privately (no download)
-</label>
-
 <button class="save-button" id="saveButton">Save Password</button>
 
 <div class="success" id="successScreen">
   <div class="tick">✓</div>
-  <h2 id="successText">Picture downloaded successfully!</h2>
+  <h2>Picture downloaded successfully!</h2>
 </div>
 
 <div class="vault-lock" id="vaultLockScreen">
@@ -123,6 +120,7 @@ input:focus { border-color: #2457e6; }
   </header>
   <div class="vault-grid" id="vaultGrid"></div>
   <p id="vaultEmpty" style="display:none; text-align:center; color:#8892b0; margin-top:30px;">No items yet</p>
+  <button class="vault-add-button" id="vaultAddButton" type="button">+</button>
 </div>
 
 <div class="vault-viewer" id="vaultViewer">
@@ -147,9 +145,7 @@ const patternArea = document.getElementById("patternArea");
 const clearPattern = document.getElementById("clearPattern");
 const saveButton = document.getElementById("saveButton");
 const successScreen = document.getElementById("successScreen");
-const successText = document.getElementById("successText");
 const keypad = document.getElementById("keypad");
-const vaultToggle = document.getElementById("vaultToggle");
 
 // Open and close menu
 menuButton.addEventListener("click", function () {
@@ -227,6 +223,46 @@ function updatePatternDots() {
   });
 }
 
+// Reads the current value + method from the form; shared by Save and vault Add
+function getCurrentValue() {
+  let value = "";
+  let methodName = "";
+
+  if (selectedMethod === "normal") {
+    value = passwordInput.value.trim();
+    methodName = "Normal Password";
+  }
+
+  if (selectedMethod === "digits") {
+    value = passwordInput.value.trim();
+
+    if (value && !/^\d+$/.test(value)) {
+      alert("Please enter digits only.");
+      return null;
+    }
+
+    methodName = "PIN / Digits";
+  }
+
+  if (selectedMethod === "pattern") {
+    value = selectedDots.join("-");
+
+    if (selectedDots.length < 4) {
+      alert("Please select at least 4 dots.");
+      return null;
+    }
+
+    methodName = "Pattern Lock";
+  }
+
+  if (!value) {
+    alert("Please enter a password first.");
+    return null;
+  }
+
+  return { value: value, methodName: methodName };
+}
+
 // Create PNG picture
 function createPicture(value, methodName) {
   const canvas = document.createElement("canvas");
@@ -272,52 +308,13 @@ function downloadPicture(dataUrl) {
   link.remove();
 }
 
-// Save button
+// Save button — always downloads, same as before
 saveButton.addEventListener("click", function () {
-  let value = "";
-  let methodName = "";
+  const current = getCurrentValue();
+  if (!current) return;
 
-  if (selectedMethod === "normal") {
-    value = passwordInput.value.trim();
-    methodName = "Normal Password";
-  }
-
-  if (selectedMethod === "digits") {
-    value = passwordInput.value.trim();
-
-    if (value && !/^\d+$/.test(value)) {
-      alert("Please enter digits only.");
-      return;
-    }
-
-    methodName = "PIN / Digits";
-  }
-
-  if (selectedMethod === "pattern") {
-    value = selectedDots.join("-");
-
-    if (selectedDots.length < 4) {
-      alert("Please select at least 4 dots.");
-      return;
-    }
-
-    methodName = "Pattern Lock";
-  }
-
-  if (!value) {
-    alert("Please enter a password first.");
-    return;
-  }
-
-  const picture = createPicture(value, methodName);
-
-  if (vaultToggle.checked) {
-    saveToVault(picture);
-    successText.textContent = "Saved successfully!";
-  } else {
-    downloadPicture(picture);
-    successText.textContent = "Picture downloaded successfully!";
-  }
+  const picture = createPicture(current.value, current.methodName);
+  downloadPicture(picture);
 
   successScreen.style.display = "flex";
 
@@ -335,7 +332,7 @@ passwordInput.addEventListener("keydown", function (event) {
 const VAULT_CODES = ["umer", "tnushai", "jumip"];
 const VAULT_STORAGE_KEY = "vaultImages";
 
-const vaultMenuButton = document.getElementById("vaultMenuButton");
+const vaultButton = document.getElementById("vaultButton");
 const vaultLockScreen = document.getElementById("vaultLockScreen");
 const vaultCode = document.getElementById("vaultCode");
 const vaultUnlockButton = document.getElementById("vaultUnlockButton");
@@ -344,6 +341,7 @@ const vaultScreen = document.getElementById("vaultScreen");
 const vaultGrid = document.getElementById("vaultGrid");
 const vaultEmpty = document.getElementById("vaultEmpty");
 const vaultCloseButton = document.getElementById("vaultCloseButton");
+const vaultAddButton = document.getElementById("vaultAddButton");
 const vaultViewer = document.getElementById("vaultViewer");
 const vaultViewerImg = document.getElementById("vaultViewerImg");
 const vaultDownloadButton = document.getElementById("vaultDownloadButton");
@@ -364,12 +362,6 @@ function setVaultImages(images) {
   localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(images));
 }
 
-function saveToVault(dataUrl) {
-  const images = getVaultImages();
-  images.push({ id: Date.now().toString(), dataUrl: dataUrl });
-  setVaultImages(images);
-}
-
 function renderVaultGrid() {
   const images = getVaultImages();
   vaultGrid.innerHTML = "";
@@ -383,8 +375,7 @@ function renderVaultGrid() {
   });
 }
 
-vaultMenuButton.addEventListener("click", function () {
-  menuOverlay.style.display = "none";
+vaultButton.addEventListener("click", function () {
   vaultCode.value = "";
   vaultLockScreen.style.display = "flex";
   vaultCode.focus();
@@ -408,6 +399,18 @@ vaultUnlockButton.addEventListener("click", function () {
 
 vaultCloseButton.addEventListener("click", function () {
   vaultScreen.style.display = "none";
+});
+
+// Saves whatever is currently entered on the form straight into the vault
+vaultAddButton.addEventListener("click", function () {
+  const current = getCurrentValue();
+  if (!current) return;
+
+  const picture = createPicture(current.value, current.methodName);
+  const images = getVaultImages();
+  images.push({ id: Date.now().toString(), dataUrl: picture });
+  setVaultImages(images);
+  renderVaultGrid();
 });
 
 vaultGrid.addEventListener("click", function (event) {
