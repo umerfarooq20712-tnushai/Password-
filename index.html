@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Password Card</title>
 <style>
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 html { min-height: 100%; display: flex; padding: 16px; background: linear-gradient(160deg, #2457e6, #7b3fe4); }
 body { width: 100%; max-width: 390px; margin: auto; padding: 20px; border-radius: 30px; font-family: system-ui, Roboto, sans-serif; background: #eef2fb; color: #14213d; box-shadow: 0 24px 60px #0004; }
 header { display: flex; justify-content: space-between; align-items: center; font-size: 19px; }
@@ -23,7 +23,7 @@ input:focus { border-color: #2457e6; }
 .keypad button { height: 68px; border: 0; border-radius: 50%; background: #fff; color: #14213d; font-size: 24px; box-shadow: 0 4px 12px #14213d18; }
 .keypad button:active { background: #2457e6; color: #fff; }
 .pattern-area { display: none; width: 260px; height: 260px; margin: 0 auto 14px; padding: 20px; grid-template-columns: repeat(3, 1fr); gap: 18px; border-radius: 26px; background: #fff; box-shadow: 0 10px 28px #14213d18; touch-action: none; user-select: none; }
-.dot { place-self: center; width: 58px; height: 58px; border: 2px solid #c5d2f5; border-radius: 50%; background: #f5f8ff; color: #2457e6; font-size: 20px; font-weight: 700; }
+.dot { place-self: center; width: 58px; height: 58px; border: 2px solid #c5d2f5; border-radius: 50%; background: #f5f8ff; color: #2457e6; font-size: 20px; font-weight: 700; touch-action: none; }
 .dot.selected { border-color: #2457e6; background: #2457e6; color: #fff; box-shadow: 0 0 0 7px #2457e626; }
 .clear-button { display: none; margin: 0 auto 12px; padding: 10px 20px; border: 0; background: none; color: #2457e6; font-size: 15px; font-weight: 600; }
 .save-button { width: 100%; padding: 17px; border: 0; border-radius: 14px; background: #2457e6; color: #fff; font-size: 17px; font-weight: 700; }
