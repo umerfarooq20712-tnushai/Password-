@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Password Cards</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: white;
+  color: #222;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 480px;
+  margin: 45px auto;
+  text-align: center;
+}
+
+h1 {
+  font-size: 27px;
+  margin-bottom: 55px;
+}
+
+.email {
+  font-size: 19px;
+  font-weight: bold;
+  color: #1685db;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: bold;
+  color: #249c55;
+  margin-bottom: 55px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 12px;
+}
+
+input {
+  width: 100%;
+  padding: 17px;
+  border: 2px solid #e5e5e5;
+  border-radius: 14px;
+  background: #fafafa;
+  font-size: 17px;
+  outline: none;
+  margin-bottom: 20px;
+}
+
+input:focus {
+  border-color: #f39a35;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  background: #f39a35;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: .8;
+}
+
+.message {
+  color: #e04444;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+/* SUCCESS SCREEN */
+
+.success-screen {
+  position: fixed;
+  inset: 0;
+  background: white;
+  z-index: 10;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.success-screen.active {
+  display: flex;
+}
+
+.success-content {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.tick-circle {
+  width: 105px;
+  height: 105px;
+  border: 4px solid #27ae60;
+  border-radius: 50%;
+  margin: 0 auto 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: pop .45s ease-out;
+}
+
+.tick {
+  width: 28px;
+  height: 50px;
+  border-right: 6px solid #27ae60;
+  border-bottom: 6px solid #27ae60;
+  transform: rotate(45deg) scale(0);
+  animation: draw .4s .35s ease forwards;
+  margin-top: -10px;
+}
+
+.success-content h2 {
+  color: #249c55;
+  font-size: 25px;
+}
+
+.success-content p {
+  color: #888;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes draw {
+  to {
+    transform: rotate(45deg) scale(1);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Enter Password</h1>
+
+  <div class="email">
+    heoxygaming101@gmail.com
+  </div>
+
+  <div class="name">
+    Hafiz shafique
+  </div>
+
+  <div class="subtitle">
+    Enter your password
+  </div>
+
+  <input
+    type="password"
+    id="password"
+    placeholder="Enter your password..."
+    autocomplete="off"
+  >
+
+  <button type="button" id="saveButton">
+    Save Password
+  </button>
+
+  <div class="message" id="message"></div>
+
+</div>
+
+<!-- SUCCESS MENU -->
+
+<div class="success-screen" id="successScreen">
+
+  <div class="success-content">
+
+    <div class="tick-circle">
+      <div class="tick"></div>
+    </div>
+
+    <h2>Picture downloaded successfully!</h2>
+
+    <p>
+      Your PNG picture has been downloaded
+      to your phone.
+    </p>
+
+  </div>
+
+</div>
+
+<script>
+
+const passwordInput =
+  document.getElementById("password");
+
+const saveButton =
+  document.getElementById("saveButton");
+
+const message =
+  document.getElementById("message");
+
+const successScreen =
+  document.getElementById("successScreen");
+
+// ENTER KEY DOES NOTHING
+
+passwordInput.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+  }
+});
+
+// CREATE PNG IMAGE
+
+function createPicture(password) {
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = 900;
+  canvas.height = 500;
+
+  const ctx = canvas.getContext("2d");
+
+  // White background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 900, 500);
+
+  // Orange top border
+  ctx.fillStyle = "#f39a35";
+  ctx.fillRect(0, 0, 900, 14);
+
+  // Email
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#1685db";
+  ctx.font = "bold 32px Arial";
+  ctx.fillText(
+    "heoxygaming101@gmail.com",
+    450,
+    115
+  );
+
+  // Name
+  ctx.fillStyle = "#249c55";
+  ctx.font = "bold 35px Arial";
+  ctx.fillText(
+    "Hafiz shafique",
+    450,
+    185
+  );
+
+  // Password heading
+  ctx.fillStyle = "#888888";
+  ctx.font = "25px Arial";
+  ctx.fillText(
+    "PASSWORD",
+    450,
+    265
+  );
+
+  // Password background
+  ctx.fillStyle = "#f4f4f4";
+  ctx.beginPath();
+  ctx.roundRect(65, 300, 770, 90, 18);
+  ctx.fill();
+
+  // Fit password inside image
+  let fontSize = 30;
+
+  ctx.font = "bold " + fontSize + "px Arial";
+
+  while (
+    ctx.measureText(password).width > 710 &&
+    fontSize > 12
+  ) {
+    fontSize--;
+    ctx.font = "bold " + fontSize + "px Arial";
+  }
+
+  ctx.fillStyle = "#222222";
+  ctx.fillText(password, 450, 357);
+
+  // Green bottom border
+  ctx.fillStyle = "#249c55";
+  ctx.fillRect(0, 486, 900, 14);
+
+  return canvas.toDataURL("image/png");
+
+}
+
+// DOWNLOAD IMAGE DIRECTLY
+
+function downloadPicture(image) {
+
+  const link = document.createElement("a");
+
+  link.href = image;
+
+  link.download =
+    "Password_Card_" + Date.now() + ".png";
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  link.remove();
+
+}
+
+// SAVE BUTTON
+
+saveButton.addEventListener("click", function() {
+
+  const password = passwordInput.value;
+
+  if (!password.trim()) {
+    message.textContent = "Please enter a password.";
+    return;
+  }
+
+  try {
+
+    const image = createPicture(password);
+
+    // Download PNG to phone
+    downloadPicture(image);
+
+    // Clear input
+    passwordInput.value = "";
+    message.textContent = "";
+
+    // Show animated success screen
+    successScreen.classList.add("active");
+
+    // Return to main page
+    setTimeout(function() {
+      successScreen.classList.remove("active");
+    }, 2500);
+
+  } catch(error) {
+
+    message.textContent =
+      "Could not generate picture. Please try again.";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
