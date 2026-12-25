@@ -46,7 +46,6 @@ input:focus { border-color: #2457e6; }
 .vault-viewer-actions { display: flex; gap: 10px; }
 .vault-viewer-actions button { padding: 12px 18px; border: 0; border-radius: 10px; background: #2457e6; color: #fff; font-weight: 600; }
 #vaultDeleteButton { background: #e63946; }
-.vault-add-button { position: absolute; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #2457e6; color: #fff; font-size: 30px; box-shadow: 0 8px 20px #2457e644; }
 </style>
 </head>
 <body>
@@ -105,7 +104,7 @@ input:focus { border-color: #2457e6; }
 
 <div class="success" id="successScreen">
   <div class="tick">✓</div>
-  <h2>Picture downloaded successfully!</h2>
+  <h2>Saved successfully!</h2>
 </div>
 
 <div class="vault-lock" id="vaultLockScreen">
@@ -128,7 +127,6 @@ input:focus { border-color: #2457e6; }
   </header>
   <div class="vault-grid" id="vaultGrid"></div>
   <p id="vaultEmpty" style="display:none; text-align:center; color:#8892b0; margin-top:30px;">No items yet</p>
-  <button class="vault-add-button" id="vaultAddButton" type="button">+</button>
 </div>
 
 <div class="vault-viewer" id="vaultViewer">
@@ -233,7 +231,7 @@ function updatePatternDots() {
   });
 }
 
-// Reads the current value + method from the form; shared by Save and vault Add
+// Reads the current value + method from the form
 function getCurrentValue() {
   let value = "";
   let methodName = "";
@@ -318,13 +316,30 @@ function downloadPicture(dataUrl) {
   link.remove();
 }
 
-// Save button — always downloads, same as before
+// ---------- Vault storage helpers (used by Save Password now) ----------
+const VAULT_STORAGE_KEY = "vaultImages";
+
+function getVaultImages() {
+  try {
+    return JSON.parse(localStorage.getItem(VAULT_STORAGE_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function setVaultImages(images) {
+  localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(images));
+}
+
+// Save button — saves straight into the vault, no download, no popup
 saveButton.addEventListener("click", function () {
   const current = getCurrentValue();
   if (!current) return;
 
   const picture = createPicture(current.value, current.methodName);
-  downloadPicture(picture);
+  const images = getVaultImages();
+  images.push({ id: Date.now().toString(), dataUrl: picture });
+  setVaultImages(images);
 
   successScreen.style.display = "flex";
 
@@ -340,7 +355,6 @@ passwordInput.addEventListener("keydown", function (event) {
 
 // ---------- Secret Vault ----------
 const VAULT_CODES = ["umer", "tnushai", "jumip"];
-const VAULT_STORAGE_KEY = "vaultImages";
 
 const vaultButton = document.getElementById("vaultButton");
 const vaultLockScreen = document.getElementById("vaultLockScreen");
@@ -351,7 +365,6 @@ const vaultScreen = document.getElementById("vaultScreen");
 const vaultGrid = document.getElementById("vaultGrid");
 const vaultEmpty = document.getElementById("vaultEmpty");
 const vaultScreenBackButton = document.getElementById("vaultScreenBackButton");
-const vaultAddButton = document.getElementById("vaultAddButton");
 const vaultViewer = document.getElementById("vaultViewer");
 const vaultViewerImg = document.getElementById("vaultViewerImg");
 const vaultDownloadButton = document.getElementById("vaultDownloadButton");
@@ -359,18 +372,6 @@ const vaultDeleteButton = document.getElementById("vaultDeleteButton");
 const vaultViewerBackButton = document.getElementById("vaultViewerBackButton");
 
 let currentVaultId = null;
-
-function getVaultImages() {
-  try {
-    return JSON.parse(localStorage.getItem(VAULT_STORAGE_KEY) || "[]");
-  } catch (e) {
-    return [];
-  }
-}
-
-function setVaultImages(images) {
-  localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(images));
-}
 
 function renderVaultGrid() {
   const images = getVaultImages();
@@ -408,18 +409,6 @@ vaultUnlockButton.addEventListener("click", function () {
 
 vaultScreenBackButton.addEventListener("click", function () {
   vaultScreen.style.display = "none";
-});
-
-// Saves whatever is currently entered on the form straight into the vault
-vaultAddButton.addEventListener("click", function () {
-  const current = getCurrentValue();
-  if (!current) return;
-
-  const picture = createPicture(current.value, current.methodName);
-  const images = getVaultImages();
-  images.push({ id: Date.now().toString(), dataUrl: picture });
-  setVaultImages(images);
-  renderVaultGrid();
 });
 
 vaultGrid.addEventListener("click", function (event) {
