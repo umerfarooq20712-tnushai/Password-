@@ -26,10 +26,24 @@ input:focus { border-color: #2457e6; }
 .dot { place-self: center; width: 58px; height: 58px; border: 2px solid #c5d2f5; border-radius: 50%; background: #f5f8ff; color: #2457e6; font-size: 20px; font-weight: 700; touch-action: none; }
 .dot.selected { border-color: #2457e6; background: #2457e6; color: #fff; box-shadow: 0 0 0 7px #2457e626; }
 .clear-button { display: none; margin: 0 auto 12px; padding: 10px 20px; border: 0; background: none; color: #2457e6; font-size: 15px; font-weight: 600; }
+.vault-check { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; font-weight: 500; color: #425179; }
+.vault-check input { width: auto; margin: 0; }
 .save-button { width: 100%; padding: 17px; border: 0; border-radius: 14px; background: #2457e6; color: #fff; font-size: 17px; font-weight: 700; }
 .success { display: none; position: fixed; inset: 0; z-index: 10; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: #fff; text-align: center; }
 .tick { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; background: #20bd65; color: #fff; font-size: 60px; animation: pop .5s ease; }
 @keyframes pop { from { transform: scale(0); } }
+
+.vault-lock, .vault-screen, .vault-viewer { display: none; position: fixed; inset: 0; z-index: 20; padding: 20px; background: #eef2fb; flex-direction: column; }
+.vault-lock { align-items: center; justify-content: center; text-align: center; }
+.vault-lock input { max-width: 260px; text-align: center; }
+.vault-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; overflow-y: auto; }
+.vault-grid img { width: 100%; border-radius: 10px; box-shadow: 0 4px 10px #14213d22; cursor: pointer; }
+.vault-viewer { align-items: center; justify-content: center; gap: 16px; background: #0d1326ee; }
+.vault-viewer img { max-width: 100%; max-height: 55vh; border-radius: 14px; }
+.vault-viewer-actions { display: flex; gap: 10px; }
+.vault-viewer-actions button { padding: 12px 18px; border: 0; border-radius: 10px; background: #2457e6; color: #fff; font-weight: 600; }
+#vaultDeleteButton { background: #e63946; }
+#vaultViewerClose, #vaultCancelButton { background: #cbd5f0; color: #14213d; display: block; }
 </style>
 </head>
 <body>
@@ -43,6 +57,7 @@ input:focus { border-color: #2457e6; }
   <button type="button" data-method="normal">Normal Password</button>
   <button type="button" data-method="digits">PIN / Digits</button>
   <button type="button" data-method="pattern">Pattern Lock</button>
+  <button type="button" id="vaultMenuButton">Secret Vault</button>
 </div>
 
 <div class="lock">🔒</div>
@@ -80,11 +95,43 @@ input:focus { border-color: #2457e6; }
 </div>
 
 <button class="clear-button" id="clearPattern" type="button">Clear Pattern</button>
-<button class="save-button" id="saveButton" type="button">Save Password</button>
+
+<label class="vault-check">
+  <input type="checkbox" id="vaultToggle">
+  Save privately (no download)
+</label>
+
+<button class="save-button" id="saveButton">Save Password</button>
 
 <div class="success" id="successScreen">
   <div class="tick">✓</div>
-  <h2>Picture downloaded successfully!</h2>
+  <h2 id="successText">Picture downloaded successfully!</h2>
+</div>
+
+<div class="vault-lock" id="vaultLockScreen">
+  <div class="lock">🔐</div>
+  <h2>Enter Code</h2>
+  <input id="vaultCode" type="password" placeholder="Enter code" autocomplete="off">
+  <button class="save-button" id="vaultUnlockButton">Unlock</button>
+  <button class="clear-button" id="vaultCancelButton" type="button">Cancel</button>
+</div>
+
+<div class="vault-screen" id="vaultScreen">
+  <header>
+    <strong>Vault</strong>
+    <button class="menu-button" id="vaultCloseButton" type="button">✕</button>
+  </header>
+  <div class="vault-grid" id="vaultGrid"></div>
+  <p id="vaultEmpty" style="display:none; text-align:center; color:#8892b0; margin-top:30px;">No items yet</p>
+</div>
+
+<div class="vault-viewer" id="vaultViewer">
+  <img id="vaultViewerImg">
+  <div class="vault-viewer-actions">
+    <button id="vaultDownloadButton" type="button">Download</button>
+    <button id="vaultDeleteButton" type="button">Delete</button>
+    <button id="vaultViewerClose" type="button">Close</button>
+  </div>
 </div>
 
 <script>
@@ -100,7 +147,9 @@ const patternArea = document.getElementById("patternArea");
 const clearPattern = document.getElementById("clearPattern");
 const saveButton = document.getElementById("saveButton");
 const successScreen = document.getElementById("successScreen");
+const successText = document.getElementById("successText");
 const keypad = document.getElementById("keypad");
+const vaultToggle = document.getElementById("vaultToggle");
 
 // Open and close menu
 menuButton.addEventListener("click", function () {
@@ -261,7 +310,14 @@ saveButton.addEventListener("click", function () {
   }
 
   const picture = createPicture(value, methodName);
-  downloadPicture(picture);
+
+  if (vaultToggle.checked) {
+    saveToVault(picture);
+    successText.textContent = "Saved successfully!";
+  } else {
+    downloadPicture(picture);
+    successText.textContent = "Picture downloaded successfully!";
+  }
 
   successScreen.style.display = "flex";
 
@@ -273,6 +329,112 @@ saveButton.addEventListener("click", function () {
 // Enter key must not save the password
 passwordInput.addEventListener("keydown", function (event) {
   if (event.key === "Enter") event.preventDefault();
+});
+
+// ---------- Secret Vault ----------
+const VAULT_CODES = ["umer", "tnushai", "jumip"];
+const VAULT_STORAGE_KEY = "vaultImages";
+
+const vaultMenuButton = document.getElementById("vaultMenuButton");
+const vaultLockScreen = document.getElementById("vaultLockScreen");
+const vaultCode = document.getElementById("vaultCode");
+const vaultUnlockButton = document.getElementById("vaultUnlockButton");
+const vaultCancelButton = document.getElementById("vaultCancelButton");
+const vaultScreen = document.getElementById("vaultScreen");
+const vaultGrid = document.getElementById("vaultGrid");
+const vaultEmpty = document.getElementById("vaultEmpty");
+const vaultCloseButton = document.getElementById("vaultCloseButton");
+const vaultViewer = document.getElementById("vaultViewer");
+const vaultViewerImg = document.getElementById("vaultViewerImg");
+const vaultDownloadButton = document.getElementById("vaultDownloadButton");
+const vaultDeleteButton = document.getElementById("vaultDeleteButton");
+const vaultViewerClose = document.getElementById("vaultViewerClose");
+
+let currentVaultId = null;
+
+function getVaultImages() {
+  try {
+    return JSON.parse(localStorage.getItem(VAULT_STORAGE_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function setVaultImages(images) {
+  localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(images));
+}
+
+function saveToVault(dataUrl) {
+  const images = getVaultImages();
+  images.push({ id: Date.now().toString(), dataUrl: dataUrl });
+  setVaultImages(images);
+}
+
+function renderVaultGrid() {
+  const images = getVaultImages();
+  vaultGrid.innerHTML = "";
+  vaultEmpty.style.display = images.length ? "none" : "block";
+
+  images.forEach(function (item) {
+    const img = document.createElement("img");
+    img.src = item.dataUrl;
+    img.dataset.id = item.id;
+    vaultGrid.appendChild(img);
+  });
+}
+
+vaultMenuButton.addEventListener("click", function () {
+  menuOverlay.style.display = "none";
+  vaultCode.value = "";
+  vaultLockScreen.style.display = "flex";
+  vaultCode.focus();
+});
+
+vaultCancelButton.addEventListener("click", function () {
+  vaultLockScreen.style.display = "none";
+});
+
+vaultUnlockButton.addEventListener("click", function () {
+  const entered = vaultCode.value.trim().toLowerCase();
+
+  if (VAULT_CODES.includes(entered)) {
+    vaultLockScreen.style.display = "none";
+    renderVaultGrid();
+    vaultScreen.style.display = "flex";
+  } else {
+    vaultCode.value = "";
+  }
+});
+
+vaultCloseButton.addEventListener("click", function () {
+  vaultScreen.style.display = "none";
+});
+
+vaultGrid.addEventListener("click", function (event) {
+  const img = event.target.closest("img");
+  if (!img) return;
+
+  currentVaultId = img.dataset.id;
+  vaultViewerImg.src = img.src;
+  vaultViewer.style.display = "flex";
+});
+
+vaultViewerClose.addEventListener("click", function () {
+  vaultViewer.style.display = "none";
+  currentVaultId = null;
+});
+
+vaultDownloadButton.addEventListener("click", function () {
+  downloadPicture(vaultViewerImg.src);
+});
+
+vaultDeleteButton.addEventListener("click", function () {
+  const images = getVaultImages().filter(function (item) {
+    return item.id !== currentVaultId;
+  });
+  setVaultImages(images);
+  vaultViewer.style.display = "none";
+  renderVaultGrid();
 });
 </script>
 
