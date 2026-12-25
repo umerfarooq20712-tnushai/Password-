@@ -6,13 +6,15 @@
 <title>Password Card</title>
 <style>
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html, body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 html { min-height: 100%; display: flex; padding: 16px; background: linear-gradient(160deg, #2457e6, #7b3fe4); }
 body { width: 100%; max-width: 390px; margin: auto; padding: 20px; border-radius: 30px; font-family: system-ui, Roboto, sans-serif; background: #eef2fb; color: #14213d; box-shadow: 0 24px 60px #0004; }
 header { display: flex; justify-content: space-between; align-items: center; font-size: 19px; gap: 10px; }
 .header-buttons { display: flex; gap: 8px; }
-.menu-button, .vault-button { width: 46px; height: 46px; border: 0; border-radius: 14px; background: #fff; color: #2457e6; font-size: 22px; box-shadow: 0 4px 14px #2457e622; display: flex; align-items: center; justify-content: center; }
+.menu-button, .vault-button, .back-button { width: 46px; height: 46px; border: 0; border-radius: 14px; background: #fff; color: #2457e6; font-size: 22px; box-shadow: 0 4px 14px #2457e622; display: flex; align-items: center; justify-content: center; }
 .menu { display: none; margin-top: 12px; padding: 8px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px #14213d22; }
-.menu button { display: block; width: 100%; padding: 14px; border: 0; border-radius: 10px; background: none; color: #14213d; font-size: 16px; text-align: left; }
+.menu button { display: block; width: 100%; padding: 14px; border: 0; border-radius: 10px; background: none; color: #14213d; font-size: 17px; text-align: left; }
 .menu button:active { background: #e6edff; }
 .lock { margin: 22px auto 0; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; font-size: 38px; box-shadow: 0 8px 20px #2457e633; }
 h2 { margin: 16px 0 4px; font-size: 18px; text-align: center; overflow-wrap: anywhere; }
@@ -33,16 +35,17 @@ input:focus { border-color: #2457e6; }
 @keyframes pop { from { transform: scale(0); } }
 
 .vault-lock, .vault-screen, .vault-viewer { display: none; position: fixed; inset: 0; z-index: 20; padding: 20px; background: #eef2fb; flex-direction: column; }
-.vault-lock { align-items: center; justify-content: center; text-align: center; }
-.vault-lock input { max-width: 260px; text-align: center; }
+.vault-lock-top { display: flex; justify-content: flex-start; }
+.vault-lock-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.vault-lock-body input { max-width: 260px; text-align: center; }
 .vault-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; overflow-y: auto; }
-.vault-grid img { width: 100%; border-radius: 10px; box-shadow: 0 4px 10px #14213d22; cursor: pointer; }
+.vault-grid img { width: 100%; border-radius: 10px; box-shadow: 0 4px 10px #14213d22; cursor: pointer; -webkit-touch-callout: none; }
 .vault-viewer { align-items: center; justify-content: center; gap: 16px; background: #0d1326ee; }
-.vault-viewer img { max-width: 100%; max-height: 55vh; border-radius: 14px; }
+.vault-viewer-top { position: absolute; top: 20px; left: 20px; }
+.vault-viewer img { max-width: 100%; max-height: 55vh; border-radius: 14px; -webkit-touch-callout: none; }
 .vault-viewer-actions { display: flex; gap: 10px; }
 .vault-viewer-actions button { padding: 12px 18px; border: 0; border-radius: 10px; background: #2457e6; color: #fff; font-weight: 600; }
 #vaultDeleteButton { background: #e63946; }
-#vaultViewerClose, #vaultCancelButton { background: #cbd5f0; color: #14213d; display: block; }
 .vault-add-button { position: absolute; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #2457e6; color: #fff; font-size: 30px; box-shadow: 0 8px 20px #2457e644; }
 </style>
 </head>
@@ -106,17 +109,22 @@ input:focus { border-color: #2457e6; }
 </div>
 
 <div class="vault-lock" id="vaultLockScreen">
-  <div class="lock">🔐</div>
-  <h2>Enter Code</h2>
-  <input id="vaultCode" type="password" placeholder="Enter code" autocomplete="off">
-  <button class="save-button" id="vaultUnlockButton">Unlock</button>
-  <button class="clear-button" id="vaultCancelButton" type="button">Cancel</button>
+  <div class="vault-lock-top">
+    <button class="back-button" id="vaultLockBackButton" type="button">←</button>
+  </div>
+  <div class="vault-lock-body">
+    <div class="lock">🔐</div>
+    <h2>Enter Code</h2>
+    <input id="vaultCode" type="password" placeholder="Enter code" autocomplete="off">
+    <button class="save-button" id="vaultUnlockButton">Unlock</button>
+  </div>
 </div>
 
 <div class="vault-screen" id="vaultScreen">
   <header>
+    <button class="back-button" id="vaultScreenBackButton" type="button">←</button>
     <strong>Vault</strong>
-    <button class="menu-button" id="vaultCloseButton" type="button">✕</button>
+    <div style="width:46px"></div>
   </header>
   <div class="vault-grid" id="vaultGrid"></div>
   <p id="vaultEmpty" style="display:none; text-align:center; color:#8892b0; margin-top:30px;">No items yet</p>
@@ -124,11 +132,13 @@ input:focus { border-color: #2457e6; }
 </div>
 
 <div class="vault-viewer" id="vaultViewer">
+  <div class="vault-viewer-top">
+    <button class="back-button" id="vaultViewerBackButton" type="button">←</button>
+  </div>
   <img id="vaultViewerImg">
   <div class="vault-viewer-actions">
     <button id="vaultDownloadButton" type="button">Download</button>
     <button id="vaultDeleteButton" type="button">Delete</button>
-    <button id="vaultViewerClose" type="button">Close</button>
   </div>
 </div>
 
@@ -336,17 +346,17 @@ const vaultButton = document.getElementById("vaultButton");
 const vaultLockScreen = document.getElementById("vaultLockScreen");
 const vaultCode = document.getElementById("vaultCode");
 const vaultUnlockButton = document.getElementById("vaultUnlockButton");
-const vaultCancelButton = document.getElementById("vaultCancelButton");
+const vaultLockBackButton = document.getElementById("vaultLockBackButton");
 const vaultScreen = document.getElementById("vaultScreen");
 const vaultGrid = document.getElementById("vaultGrid");
 const vaultEmpty = document.getElementById("vaultEmpty");
-const vaultCloseButton = document.getElementById("vaultCloseButton");
+const vaultScreenBackButton = document.getElementById("vaultScreenBackButton");
 const vaultAddButton = document.getElementById("vaultAddButton");
 const vaultViewer = document.getElementById("vaultViewer");
 const vaultViewerImg = document.getElementById("vaultViewerImg");
 const vaultDownloadButton = document.getElementById("vaultDownloadButton");
 const vaultDeleteButton = document.getElementById("vaultDeleteButton");
-const vaultViewerClose = document.getElementById("vaultViewerClose");
+const vaultViewerBackButton = document.getElementById("vaultViewerBackButton");
 
 let currentVaultId = null;
 
@@ -378,10 +388,9 @@ function renderVaultGrid() {
 vaultButton.addEventListener("click", function () {
   vaultCode.value = "";
   vaultLockScreen.style.display = "flex";
-  vaultCode.focus();
 });
 
-vaultCancelButton.addEventListener("click", function () {
+vaultLockBackButton.addEventListener("click", function () {
   vaultLockScreen.style.display = "none";
 });
 
@@ -397,7 +406,7 @@ vaultUnlockButton.addEventListener("click", function () {
   }
 });
 
-vaultCloseButton.addEventListener("click", function () {
+vaultScreenBackButton.addEventListener("click", function () {
   vaultScreen.style.display = "none";
 });
 
@@ -422,7 +431,7 @@ vaultGrid.addEventListener("click", function (event) {
   vaultViewer.style.display = "flex";
 });
 
-vaultViewerClose.addEventListener("click", function () {
+vaultViewerBackButton.addEventListener("click", function () {
   vaultViewer.style.display = "none";
   currentVaultId = null;
 });
