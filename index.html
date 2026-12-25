@@ -1,380 +1,274 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>Password Cards</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Card</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: white;
-  color: #222;
-  font-family: Arial, sans-serif;
-}
-
-.container {
-  max-width: 480px;
-  margin: 45px auto;
-  text-align: center;
-}
-
-h1 {
-  font-size: 27px;
-  margin-bottom: 55px;
-}
-
-.email {
-  font-size: 19px;
-  font-weight: bold;
-  color: #1685db;
-  overflow-wrap: anywhere;
-  margin-bottom: 12px;
-}
-
-.name {
-  font-size: 17px;
-  font-weight: bold;
-  color: #249c55;
-  margin-bottom: 55px;
-}
-
-.subtitle {
-  font-size: 14px;
-  color: #777;
-  margin-bottom: 12px;
-}
-
-input {
-  width: 100%;
-  padding: 17px;
-  border: 2px solid #e5e5e5;
-  border-radius: 14px;
-  background: #fafafa;
-  font-size: 17px;
-  outline: none;
-  margin-bottom: 20px;
-}
-
-input:focus {
-  border-color: #f39a35;
-}
-
-button {
-  width: 100%;
-  padding: 17px;
-  background: #f39a35;
-  color: white;
-  border: none;
-  border-radius: 14px;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:active {
-  opacity: .8;
-}
-
-.message {
-  color: #e04444;
-  font-size: 13px;
-  margin-top: 15px;
-}
-
-/* SUCCESS SCREEN */
-
-.success-screen {
-  position: fixed;
-  inset: 0;
-  background: white;
-  z-index: 10;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 25px;
-}
-
-.success-screen.active {
-  display: flex;
-}
-
-.success-content {
-  width: 100%;
-  max-width: 400px;
-  text-align: center;
-}
-
-.tick-circle {
-  width: 105px;
-  height: 105px;
-  border: 4px solid #27ae60;
-  border-radius: 50%;
-  margin: 0 auto 28px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  animation: pop .45s ease-out;
-}
-
-.tick {
-  width: 28px;
-  height: 50px;
-  border-right: 6px solid #27ae60;
-  border-bottom: 6px solid #27ae60;
-  transform: rotate(45deg) scale(0);
-  animation: draw .4s .35s ease forwards;
-  margin-top: -10px;
-}
-
-.success-content h2 {
-  color: #249c55;
-  font-size: 25px;
-}
-
-.success-content p {
-  color: #888;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-@keyframes pop {
-  from {
-    transform: scale(.3);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes draw {
-  to {
-    transform: rotate(45deg) scale(1);
-  }
-}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px; font-family: Arial, sans-serif; background: white; color: #111; }
+header { display: flex; justify-content: space-between; align-items: center; }
+.menu-button { border: 0; background: #1685e8; color: white; font-size: 26px; padding: 8px 15px; border-radius: 8px; cursor: pointer; }
+h2 { font-size: 25px; margin-top: 35px; overflow-wrap: anywhere; }
+.name { color: #1685e8; font-weight: bold; margin-bottom: 30px; }
+label { display: block; margin-bottom: 9px; font-weight: bold; }
+input { width: 100%; padding: 15px; border: 2px solid #1685e8; border-radius: 9px; font-size: 17px; margin-bottom: 18px; }
+.save-button { width: 100%; padding: 15px; border: 0; border-radius: 9px; background: #1685e8; color: white; font-size: 17px; font-weight: bold; cursor: pointer; }
+.menu { display: none; margin-top: 15px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; }
+.menu button { display: block; width: 100%; padding: 13px; margin: 5px 0; border: 0; border-radius: 7px; background: #f0f5fa; font-size: 16px; text-align: left; cursor: pointer; }
+.pattern-area { display: none; margin: 20px auto; width: 240px; height: 240px; padding: 20px; background: #f2f7fc; border-radius: 15px; grid-template-columns: repeat(3, 1fr); gap: 15px; touch-action: none; }
+.dot { width: 48px; height: 48px; border-radius: 50%; border: 3px solid #1685e8; background: white; cursor: pointer; justify-self: center; align-self: center; }
+.dot.selected { background: #1685e8; }
+.keypad { display: none; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 300px; margin: 0 auto 18px; }
+.keypad button { padding: 16px; border: 0; border-radius: 10px; background: #f0f5fa; color: #111; font-size: 22px; cursor: pointer; }
+.clear-button { display: none; margin: 0 auto 18px; padding: 9px 20px; border: 0; border-radius: 7px; background: #eee; cursor: pointer; }
+.success { display: none; position: fixed; inset: 0; background: white; z-index: 10; align-items: center; justify-content: center; flex-direction: column; text-align: center; }
+.tick { width: 100px; height: 100px; border-radius: 50%; background: #20bd65; color: white; font-size: 65px; display: flex; align-items: center; justify-content: center; animation: pop 0.5s ease; }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+.hidden { display: none !important; }
 </style>
 </head>
-
 <body>
 
-<div class="container">
+<header>
+  <strong>My Password Card</strong>
+  <button class="menu-button" id="menuButton" type="button">☰</button>
+</header>
 
-  <h1>Enter Password</h1>
-
-  <div class="email">
-    heoxygaming101@gmail.com
-  </div>
-
-  <div class="name">
-    Hafiz shafique
-  </div>
-
-  <div class="subtitle">
-    Enter your password
-  </div>
-
-  <input
-    type="password"
-    id="password"
-    placeholder="Enter your password..."
-    autocomplete="off"
-  >
-
-  <button type="button" id="saveButton">
-    Save Password
-  </button>
-
-  <div class="message" id="message"></div>
-
+<div class="menu" id="menuOverlay">
+  <button type="button" data-method="normal">Normal Password</button>
+  <button type="button" data-method="digits">PIN / Digits</button>
+  <button type="button" data-method="pattern">Pattern Lock</button>
 </div>
 
-<!-- SUCCESS MENU -->
+<h2>heoxygaming101@gmail.com</h2>
+<div class="name">Hafiz shafique</div>
 
-<div class="success-screen" id="successScreen">
+<label id="inputLabel" for="password">Enter Password</label>
+<input id="password" type="password" placeholder="Enter your password" autocomplete="off">
 
-  <div class="success-content">
+<div class="keypad" id="keypad">
+  <button type="button" data-key="1">1</button>
+  <button type="button" data-key="2">2</button>
+  <button type="button" data-key="3">3</button>
+  <button type="button" data-key="4">4</button>
+  <button type="button" data-key="5">5</button>
+  <button type="button" data-key="6">6</button>
+  <button type="button" data-key="7">7</button>
+  <button type="button" data-key="8">8</button>
+  <button type="button" data-key="9">9</button>
+  <button type="button" data-key="clear">C</button>
+  <button type="button" data-key="0">0</button>
+  <button type="button" data-key="back" aria-label="Delete">⌫</button>
+</div>
 
-    <div class="tick-circle">
-      <div class="tick"></div>
-    </div>
+<div class="pattern-area" id="patternArea">
+  <button class="dot" type="button" data-dot="1" aria-label="Dot 1"></button>
+  <button class="dot" type="button" data-dot="2" aria-label="Dot 2"></button>
+  <button class="dot" type="button" data-dot="3" aria-label="Dot 3"></button>
+  <button class="dot" type="button" data-dot="4" aria-label="Dot 4"></button>
+  <button class="dot" type="button" data-dot="5" aria-label="Dot 5"></button>
+  <button class="dot" type="button" data-dot="6" aria-label="Dot 6"></button>
+  <button class="dot" type="button" data-dot="7" aria-label="Dot 7"></button>
+  <button class="dot" type="button" data-dot="8" aria-label="Dot 8"></button>
+  <button class="dot" type="button" data-dot="9" aria-label="Dot 9"></button>
+</div>
 
-    <h2>Picture downloaded successfully!</h2>
+<button class="clear-button" id="clearPattern" type="button">Clear Pattern</button>
+<button class="save-button" id="saveButton" type="button">Save Password</button>
 
-    <p>
-      Your PNG picture has been downloaded
-      to your phone.
-    </p>
-
-  </div>
-
+<div class="success" id="successScreen">
+  <div class="tick">✓</div>
+  <h2>Picture downloaded successfully!</h2>
 </div>
 
 <script>
+let selectedMethod = "normal";
+let selectedDots = [];
+let drawing = false;
 
-const passwordInput =
-  document.getElementById("password");
+const menuButton = document.getElementById("menuButton");
+const menuOverlay = document.getElementById("menuOverlay");
+const passwordInput = document.getElementById("password");
+const inputLabel = document.getElementById("inputLabel");
+const patternArea = document.getElementById("patternArea");
+const clearPattern = document.getElementById("clearPattern");
+const saveButton = document.getElementById("saveButton");
+const successScreen = document.getElementById("successScreen");
+const keypad = document.getElementById("keypad");
 
-const saveButton =
-  document.getElementById("saveButton");
-
-const message =
-  document.getElementById("message");
-
-const successScreen =
-  document.getElementById("successScreen");
-
-// ENTER KEY DOES NOTHING
-
-passwordInput.addEventListener("keydown", function(e) {
-  if (e.key === "Enter") {
-    e.preventDefault();
-  }
+// Open and close menu
+menuButton.addEventListener("click", function () {
+  menuOverlay.style.display = menuOverlay.style.display === "block" ? "none" : "block";
 });
 
-// CREATE PNG IMAGE
+// Choose password method
+menuOverlay.addEventListener("click", function (event) {
+  const button = event.target.closest("[data-method]");
+  if (!button) return;
 
-function createPicture(password) {
+  selectedMethod = button.dataset.method;
+  menuOverlay.style.display = "none";
+  passwordInput.value = "";
+  selectedDots = [];
+  updatePatternDots();
 
+  const isPattern = selectedMethod === "pattern";
+  const isDigits = selectedMethod === "digits";
+
+  passwordInput.style.display = isPattern ? "none" : "block";
+  inputLabel.style.display = isPattern ? "none" : "block";
+  inputLabel.textContent = isDigits ? "Enter PIN" : "Enter Password";
+  passwordInput.placeholder = isDigits ? "Enter PIN digits" : "Enter your password";
+  passwordInput.readOnly = isDigits;
+  keypad.style.display = isDigits ? "grid" : "none";
+  patternArea.style.display = isPattern ? "grid" : "none";
+  clearPattern.style.display = isPattern ? "block" : "none";
+});
+
+// Number keypad
+keypad.addEventListener("click", function (event) {
+  const key = event.target.closest("[data-key]");
+  if (!key) return;
+
+  if (key.dataset.key === "clear") passwordInput.value = "";
+  else if (key.dataset.key === "back") passwordInput.value = passwordInput.value.slice(0, -1);
+  else passwordInput.value += key.dataset.key;
+});
+
+// Select pattern dots (tap or swipe)
+function selectDot(dot) {
+  if (!dot || selectedDots.includes(dot.dataset.dot)) return;
+  selectedDots.push(dot.dataset.dot);
+  dot.classList.add("selected");
+}
+
+function dotAt(event) {
+  const element = document.elementFromPoint(event.clientX, event.clientY);
+  return element && element.closest("[data-dot]");
+}
+
+patternArea.addEventListener("pointerdown", function (event) {
+  drawing = true;
+  selectDot(dotAt(event));
+});
+document.addEventListener("pointermove", function (event) {
+  if (drawing) selectDot(dotAt(event));
+});
+document.addEventListener("pointerup", function () { drawing = false; });
+document.addEventListener("pointercancel", function () { drawing = false; });
+patternArea.addEventListener("click", function (event) {
+  selectDot(event.target.closest("[data-dot]"));
+});
+
+// Clear pattern
+clearPattern.addEventListener("click", function () {
+  selectedDots = [];
+  updatePatternDots();
+});
+
+function updatePatternDots() {
+  document.querySelectorAll(".dot").forEach(function (dot) {
+    dot.classList.remove("selected");
+  });
+}
+
+// Create PNG picture
+function createPicture(value, methodName) {
   const canvas = document.createElement("canvas");
-
   canvas.width = 900;
-  canvas.height = 500;
+  canvas.height = 600;
 
   const ctx = canvas.getContext("2d");
 
-  // White background
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, 900, 500);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Orange top border
-  ctx.fillStyle = "#f39a35";
-  ctx.fillRect(0, 0, 900, 14);
+  ctx.fillStyle = "#1685e8";
+  ctx.fillRect(0, 0, 900, 18);
 
-  // Email
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#1685db";
+  ctx.fillStyle = "#111111";
+  ctx.font = "bold 43px Arial";
+  ctx.fillText("Password Card", 60, 110);
+
+  ctx.fillStyle = "#1685e8";
   ctx.font = "bold 32px Arial";
-  ctx.fillText(
-    "heoxygaming101@gmail.com",
-    450,
-    115
-  );
+  ctx.fillText("heoxygaming101@gmail.com", 60, 200);
 
-  // Name
-  ctx.fillStyle = "#249c55";
-  ctx.font = "bold 35px Arial";
-  ctx.fillText(
-    "Hafiz shafique",
-    450,
-    185
-  );
+  ctx.fillStyle = "#333333";
+  ctx.font = "30px Arial";
+  ctx.fillText("Hafiz shafique", 60, 260);
 
-  // Password heading
-  ctx.fillStyle = "#888888";
-  ctx.font = "25px Arial";
-  ctx.fillText(
-    "PASSWORD",
-    450,
-    265
-  );
+  ctx.font = "bold 27px Arial";
+  ctx.fillText("Method: " + methodName, 60, 355);
 
-  // Password background
-  ctx.fillStyle = "#f4f4f4";
-  ctx.beginPath();
-  ctx.roundRect(65, 300, 770, 90, 18);
-  ctx.fill();
-
-  // Fit password inside image
-  let fontSize = 30;
-
-  ctx.font = "bold " + fontSize + "px Arial";
-
-  while (
-    ctx.measureText(password).width > 710 &&
-    fontSize > 12
-  ) {
-    fontSize--;
-    ctx.font = "bold " + fontSize + "px Arial";
-  }
-
-  ctx.fillStyle = "#222222";
-  ctx.fillText(password, 450, 357);
-
-  // Green bottom border
-  ctx.fillStyle = "#249c55";
-  ctx.fillRect(0, 486, 900, 14);
+  ctx.fillStyle = "#1685e8";
+  ctx.font = "bold 34px Arial";
+  ctx.fillText("Value: " + value, 60, 425);
 
   return canvas.toDataURL("image/png");
-
 }
 
-// DOWNLOAD IMAGE DIRECTLY
-
-function downloadPicture(image) {
-
+function downloadPicture(dataUrl) {
   const link = document.createElement("a");
-
-  link.href = image;
-
-  link.download =
-    "Password_Card_" + Date.now() + ".png";
-
+  link.href = dataUrl;
+  link.download = "Password_Card_" + Date.now() + ".png";
   document.body.appendChild(link);
-
   link.click();
-
   link.remove();
-
 }
 
-// SAVE BUTTON
+// Save button
+saveButton.addEventListener("click", function () {
+  let value = "";
+  let methodName = "";
 
-saveButton.addEventListener("click", function() {
+  if (selectedMethod === "normal") {
+    value = passwordInput.value.trim();
+    methodName = "Normal Password";
+  }
 
-  const password = passwordInput.value;
+  if (selectedMethod === "digits") {
+    value = passwordInput.value.trim();
 
-  if (!password.trim()) {
-    message.textContent = "Please enter a password.";
+    if (value && !/^\d+$/.test(value)) {
+      alert("Please enter digits only.");
+      return;
+    }
+
+    methodName = "PIN / Digits";
+  }
+
+  if (selectedMethod === "pattern") {
+    value = selectedDots.join("-");
+
+    if (selectedDots.length < 4) {
+      alert("Please select at least 4 dots.");
+      return;
+    }
+
+    methodName = "Pattern Lock";
+  }
+
+  if (!value) {
+    alert("Please enter a password first.");
     return;
   }
 
-  try {
+  const picture = createPicture(value, methodName);
+  downloadPicture(picture);
 
-    const image = createPicture(password);
+  successScreen.style.display = "flex";
 
-    // Download PNG to phone
-    downloadPicture(image);
-
-    // Clear input
-    passwordInput.value = "";
-    message.textContent = "";
-
-    // Show animated success screen
-    successScreen.classList.add("active");
-
-    // Return to main page
-    setTimeout(function() {
-      successScreen.classList.remove("active");
-    }, 2500);
-
-  } catch(error) {
-
-    message.textContent =
-      "Could not generate picture. Please try again.";
-
-  }
-
+  setTimeout(function () {
+    successScreen.style.display = "none";
+  }, 2500);
 });
 
+// Enter key must not save the password
+passwordInput.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") event.preventDefault();
+});
 </script>
 
 </body>
